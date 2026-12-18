@@ -8,7 +8,9 @@ import {
   DialogFooter
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Copy, CheckCircle2 } from 'lucide-react';
+import { Copy, CheckCircle2, Share2 } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
+import { Share } from '@capacitor/share';
 import { toast } from 'sonner';
 
 interface ShareModalProps {
@@ -21,24 +23,30 @@ interface ShareModalProps {
 const ShareModal = ({ open, onOpenChange, shareText, title = 'Share Stats' }: ShareModalProps) => {
   const [isCopied, setIsCopied] = useState(false);
 
+  // The native app also offers the iOS share sheet (Messages, Mail, etc.)
+  const isNative = Capacitor.isNativePlatform();
+
+  // Share only the stats content, without the promotional text
+  const getTextToShare = () =>
+    shareText
+      .replace(/\n\nI'm (tracking|keeping) (game scores|my stats|our scores) on Trackle!\n?/g, '')
+      .trim();
+
+  const handleNativeShare = async () => {
+    try {
+      await Share.share({ text: getTextToShare() });
+    } catch (err) {
+      // Dismissing the share sheet rejects too; that isn't a failure
+      if (!/cancel/i.test((err as Error)?.message ?? '')) {
+        console.error('Failed to share:', err);
+        toast.error('Failed to share');
+      }
+    }
+  };
+
   const handleCopyToClipboard = async () => {
     try {
-      // Split the text into content and URL
-      let statsContent = shareText;
-      
-      // Format the text to ensure iOS link preview detection
-      // Ensure stats content doesn't have promotional text
-      statsContent = statsContent.replace(/\n\nI\'m (tracking|keeping) (game scores|my stats|our scores) on Trackle!\n?/g, '');
-      
-      // iOS requires the URL to be on its own line with no additional text
-      // and the URL should be the last thing in the message
-      // Remove the line adding the promotional text and URL
-      // const textToCopy = `${statsContent.trim()}\n\nI'm tracking game scores on Trackle!\n${urlLine}`;
-      
-      // Copy only the stats content
-      const textToCopy = statsContent.trim();
-
-      await navigator.clipboard.writeText(textToCopy);
+      await navigator.clipboard.writeText(getTextToShare());
       setIsCopied(true);
       toast.success('Copied to clipboard!');
       
@@ -69,10 +77,9 @@ const ShareModal = ({ open, onOpenChange, shareText, title = 'Share Stats' }: Sh
             </div>
           </div>
           
-          <DialogFooter className="flex sm:justify-between">
-            <div className="hidden sm:block"></div>
+          <DialogFooter className="gap-2 sm:space-x-0">
             <Button 
-              variant="default" 
+              variant={isNative ? "outline" : "default"}
               onClick={handleCopyToClipboard}
               className="w-full sm:w-auto"
             >
@@ -88,6 +95,12 @@ const ShareModal = ({ open, onOpenChange, shareText, title = 'Share Stats' }: Sh
                 </>
               )}
             </Button>
+            {isNative && (
+              <Button onClick={handleNativeShare} className="w-full sm:w-auto">
+                <Share2 className="h-4 w-4 mr-2" />
+                Share
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

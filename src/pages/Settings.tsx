@@ -38,7 +38,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 
 const Settings = () => {
   const navigate = useNavigate();
-  const { user, profile, updateProfile, signOut } = useAuth();
+  const { user, profile, updateProfile } = useAuth();
   const isMobile = useIsMobile();
   const [activeTab, setActiveTab] = useState('profile');
   
@@ -192,13 +192,14 @@ const Settings = () => {
     
     setDeletingAccount(true);
     try {
-      // Delete user account
-      const { error } = await supabase.auth.admin.deleteUser(user?.id || '');
+      // Deleting an auth user needs the service role, so it happens in an
+      // edge function that verifies the caller and deletes only their account.
+      const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
       
       if (error) throw error;
       
-      // Sign out after deletion
-      await signOut();
+      // The account no longer exists server-side, so just clear the local session
+      await supabase.auth.signOut({ scope: 'local' });
       
       // Close dialog and navigate to home
       setDeleteDialogOpen(false);

@@ -1,15 +1,12 @@
-
 import { CapacitorConfig } from '@capacitor/cli';
 
+// The native app ships the built web bundle from `dist` (no remote URL), and
+// talks to the same Supabase backend as the website.
 const config: CapacitorConfig = {
-  appId: 'app.lovable.18c0adca1c30444c8b79d76b51df6c19',
-  appName: 'trackle',
+  // Permanent once the app is published to App Store Connect.
+  appId: 'com.ontrackle.app',
+  appName: 'Trackle',
   webDir: 'dist',
-  server: {
-    url: 'https://18c0adca-1c30-444c-8b79-d76b51df6c19.lovableproject.com?forceHideBadge=true',
-    cleartext: true
-  },
-  // Add any additional configuration here if needed
 };
 
 export default config;

@@ -108,6 +108,10 @@
   }
 
   body {
+    /* Keep content clear of the notch / home indicator in the native app.
+       These insets are 0 in a normal browser tab. */
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
     @apply bg-background text-foreground font-inter antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }

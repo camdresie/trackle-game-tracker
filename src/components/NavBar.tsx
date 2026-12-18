@@ -33,8 +33,8 @@ const NavBar = memo(() => {
   // If screen is mobile, use a hamburger menu
   if (isMobile) {
     return (
-      <div className="fixed w-full top-0 z-50">
-        <div className="h-20 flex justify-between items-center px-4 glass shadow-sm border-b">
+      <div className="fixed w-full top-0 z-50 pt-[env(safe-area-inset-top)] glass shadow-sm border-b">
+        <div className="relative h-20 flex justify-between items-center px-4">
           <Link to="/" className="flex items-center gap-2">
             <img 
               src="/lovable-uploads/024cdc2b-a9ed-44eb-af0f-8772dfc665a0.png" 
@@ -115,8 +115,8 @@ const NavBar = memo(() => {
 
   // For desktop, show a standard horizontal navbar
   return (
-    <div className="fixed w-full top-0 z-50">
-      <div className="h-24 flex justify-between items-center px-6 glass shadow-sm border-b">
+    <div className="fixed w-full top-0 z-50 pt-[env(safe-area-inset-top)] glass shadow-sm border-b">
+      <div className="h-24 flex justify-between items-center px-6">
         <Link to="/" className="flex items-center gap-2">
           <img 
             src="/lovable-uploads/024cdc2b-a9ed-44eb-af0f-8772dfc665a0.png" 

@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '../types/database.types';
 import { getEnvironment, getDatabaseEnvironment } from '@/utils/environment';
+import { authStorage } from '@/lib/authStorage';
 
 // Get environment variables with fallbacks
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || "";
@@ -21,7 +22,7 @@ const dbEnv = getDatabaseEnvironment();
 
 export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
   auth: {
-    storage: localStorage,
+    storage: authStorage,
     persistSession: true,
     autoRefreshToken: true,
   },
