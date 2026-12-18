@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/contexts/AuthContext';
@@ -65,6 +65,11 @@ const Auth = () => {
             </CardContent>
           </Tabs>
         </Card>
+        <p className="mt-4 text-center text-sm text-muted-foreground">
+          <Link to="/privacy" className="underline">Privacy Policy</Link>
+          {' · '}
+          <Link to="/terms" className="underline">Terms of Use</Link>
+        </p>
       </div>
       
       {/* AdSense Ad */}

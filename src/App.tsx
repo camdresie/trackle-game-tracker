@@ -14,6 +14,10 @@ import Settings from "./pages/Settings";
 import Contact from "./pages/Contact";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
+import ResetPassword from "./pages/ResetPassword";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
+import PasswordRecoveryRedirect from "@/components/auth/PasswordRecoveryRedirect";
 import Analytics from "./pages/Analytics";
 import OnboardingFlow from "@/components/OnboardingFlow";
 import { useEffect } from "react";
@@ -72,8 +76,12 @@ const RouteChangeTracker = () => {
 const AppRoutes = () => (
   <>
     <RouteChangeTracker />
+    <PasswordRecoveryRedirect />
     <Routes>
       <Route path="/auth" element={<Auth />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/terms" element={<Terms />} />
       <Route 
         path="/onboarding" 
         element={

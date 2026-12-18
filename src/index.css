@@ -115,6 +115,11 @@
     @apply bg-background text-foreground font-inter antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
+
+  /* Set by NavBar while the mobile bottom tab bar (h-16) is showing */
+  body.has-tab-bar {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
   
   /* Custom animations and transitions */
   .page-transition-enter {

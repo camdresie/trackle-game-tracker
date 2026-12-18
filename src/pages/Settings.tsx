@@ -32,6 +32,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase, ensureAvatarBucketExists } from '@/lib/supabase';
+import ReminderSettings from '@/components/settings/ReminderSettings';
 import { toast } from 'sonner';
 import { ThemeSwitch } from '@/components/theme/ThemeSwitch';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -579,7 +580,7 @@ const Settings = () => {
                   <CardHeader>
                     <CardTitle>Appearance</CardTitle>
                     <CardDescription>
-                      Customize how Trackle looks on your device
+                      Customize how Trackle looks and behaves on your device
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
@@ -604,6 +605,7 @@ const Settings = () => {
                         <ThemeSwitch id="theme-toggle" />
                       </div>
                     </div>
+                    <ReminderSettings />
                   </CardContent>
                 </Card>
               </div>
@@ -868,7 +870,7 @@ const Settings = () => {
                 <CardHeader>
                   <CardTitle>Appearance</CardTitle>
                   <CardDescription>
-                    Customize how Trackle looks on your device
+                    Customize how Trackle looks and behaves on your device
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
@@ -893,6 +895,7 @@ const Settings = () => {
                       <ThemeSwitch id="theme-toggle" />
                     </div>
                   </div>
+                  <ReminderSettings />
                 </CardContent>
               </Card>
             </TabsContent>
