@@ -120,6 +120,12 @@
   body.has-tab-bar {
     padding-bottom: calc(4rem + env(safe-area-inset-bottom));
   }
+
+  /* While a dialog, menu or select is open, the scroll lock rewrites the body's
+     top padding to 0, which slides the page up under the notch. Keep the inset. */
+  body[data-scroll-locked] {
+    padding-top: env(safe-area-inset-top) !important;
+  }
   
   /* Custom animations and transitions */
   .page-transition-enter {

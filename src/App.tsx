@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
@@ -69,6 +69,16 @@ const RouteChangeTracker = () => {
       });
     }
   }, [location]);
+
+  // Start each newly opened page at the top. Going back keeps its position.
+  // html, body and #root are all scroll containers, so reset each of them.
+  const navigationType = useNavigationType();
+  useEffect(() => {
+    if (navigationType === 'POP') return;
+    window.scrollTo(0, 0);
+    document.body.scrollTop = 0;
+    document.getElementById('root')?.scrollTo(0, 0);
+  }, [location.pathname, navigationType]);
   
   return null;
 };
