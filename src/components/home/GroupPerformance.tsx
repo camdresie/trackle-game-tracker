@@ -177,6 +177,8 @@ const GroupPerformance = ({ selectedGame, todaysGames, className = '' }: GroupPe
   // Convert member data to GroupMemberScore format for share component
   const convertToGroupMemberScores = (members: any[]) => {
     return members.map(member => ({
+      // The share text keys players by id; without it every member collapses into one
+      playerId: member.playerId,
       playerName: member.playerName,
       score: member.score,
       hasPlayed: member.hasPlayed

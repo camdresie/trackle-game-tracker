@@ -17,6 +17,7 @@ import {
 import { deleteGameScore } from '@/services/scoreService';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 
 interface TodaysGamesProps {
   isLoading: boolean;
@@ -26,6 +27,7 @@ interface TodaysGamesProps {
 }
 
 const TodaysGames = ({ isLoading, todaysGames, gamesList, onDeleteScore }: TodaysGamesProps) => {
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [scoreToDelete, setScoreToDelete] = useState<Score | null>(null);
   const [isDeletingScore, setIsDeletingScore] = useState(false);
@@ -149,7 +151,7 @@ const TodaysGames = ({ isLoading, todaysGames, gamesList, onDeleteScore }: Today
               <div 
                 key={score.id}
                 className="glass-card rounded-lg p-4 flex justify-between items-center hover:bg-secondary/10 cursor-pointer relative group"
-                onClick={() => window.location.href = `/game/${score.gameId}`}
+                onClick={() => navigate(`/game/${score.gameId}`)}
               >
                 <div className="flex items-center gap-3">
                   <div className={`w-10 h-10 rounded-lg ${game.color} flex items-center justify-center text-white`}>

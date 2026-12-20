@@ -167,7 +167,7 @@ const Profile = () => {
     return (
       <div className="min-h-screen bg-background">
         <NavBar />
-        <main className="pt-20 pb-12 px-4 sm:px-6 max-w-7xl mx-auto">
+        <main className="pt-24 pb-12 px-4 sm:px-6 max-w-7xl mx-auto">
           <div className="h-[80vh] flex items-center justify-center">
             <p className="text-muted-foreground">Loading your profile data...</p>
           </div>
@@ -188,7 +188,7 @@ const Profile = () => {
     <div className="min-h-screen bg-background">
       <NavBar />
       
-      <main className="pt-20 pb-12 px-4 sm:px-6 max-w-7xl mx-auto">
+      <main className="pt-24 pb-12 px-4 sm:px-6 max-w-7xl mx-auto">
         <div className="mb-6 animate-slide-up">
           <div className="glass-card rounded-xl p-6 sm:p-8">
             <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
@@ -212,7 +212,9 @@ const Profile = () => {
               
               <div className="flex-1 text-center sm:text-left">
                 <h1 className="text-2xl font-bold">{profile?.full_name || profile?.username || 'User'}</h1>
-                <p className="text-muted-foreground mb-4">Joined {new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</p>
+                {user?.created_at && (
+                  <p className="text-muted-foreground mb-4">Joined {new Date(user.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</p>
+                )}
                 
                 <div className="flex flex-wrap justify-center sm:justify-start gap-4 mb-4">
                   <div className="flex items-center gap-1 bg-secondary px-3 py-1 rounded-full">

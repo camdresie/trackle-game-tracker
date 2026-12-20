@@ -32,13 +32,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase, ensureAvatarBucketExists } from '@/lib/supabase';
+import ReminderSettings from '@/components/settings/ReminderSettings';
 import { toast } from 'sonner';
 import { ThemeSwitch } from '@/components/theme/ThemeSwitch';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 const Settings = () => {
   const navigate = useNavigate();
-  const { user, profile, updateProfile, signOut } = useAuth();
+  const { user, profile, updateProfile } = useAuth();
   const isMobile = useIsMobile();
   const [activeTab, setActiveTab] = useState('profile');
   
@@ -192,13 +193,14 @@ const Settings = () => {
     
     setDeletingAccount(true);
     try {
-      // Delete user account
-      const { error } = await supabase.auth.admin.deleteUser(user?.id || '');
+      // Deleting an auth user needs the service role, so it happens in an
+      // edge function that verifies the caller and deletes only their account.
+      const { error } = await supabase.functions.invoke('delete-account', { method: 'POST' });
       
       if (error) throw error;
       
-      // Sign out after deletion
-      await signOut();
+      // The account no longer exists server-side, so just clear the local session
+      await supabase.auth.signOut({ scope: 'local' });
       
       // Close dialog and navigate to home
       setDeleteDialogOpen(false);
@@ -298,10 +300,10 @@ const Settings = () => {
   return (
     <div className="min-h-screen bg-background">
       <div className="container max-w-3xl py-8">
-        <div className="flex items-center mb-6">
+        <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center mb-6">
           <Button 
             variant="ghost" 
-            className="mr-2" 
+            className="-ml-4 sm:ml-0 sm:mr-2" 
             onClick={() => navigate('/profile')}
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -578,7 +580,7 @@ const Settings = () => {
                   <CardHeader>
                     <CardTitle>Appearance</CardTitle>
                     <CardDescription>
-                      Customize how Trackle looks on your device
+                      Customize how Trackle looks and behaves on your device
                     </CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
@@ -603,6 +605,7 @@ const Settings = () => {
                         <ThemeSwitch id="theme-toggle" />
                       </div>
                     </div>
+                    <ReminderSettings />
                   </CardContent>
                 </Card>
               </div>
@@ -867,7 +870,7 @@ const Settings = () => {
                 <CardHeader>
                   <CardTitle>Appearance</CardTitle>
                   <CardDescription>
-                    Customize how Trackle looks on your device
+                    Customize how Trackle looks and behaves on your device
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
@@ -892,6 +895,7 @@ const Settings = () => {
                       <ThemeSwitch id="theme-toggle" />
                     </div>
                   </div>
+                  <ReminderSettings />
                 </CardContent>
               </Card>
             </TabsContent>

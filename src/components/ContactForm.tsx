@@ -5,6 +5,7 @@ import * as z from 'zod';
 import { Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/lib/supabase';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -29,9 +30,6 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-// Use environment variable for Supabase key with fallback
-const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzaW1odHZyb3lxZHNheGhyaGFmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDE2MTY2MDUsImV4cCI6MjA1NzE5MjYwNX0.3Uz_n2OocyusdO';
-
 const ContactForm = () => {
   const { user, profile } = useAuth();
 
@@ -51,27 +49,21 @@ const ContactForm = () => {
     setIsSubmitting(true);
     
     try {
-      // Making sure we have a valid URL with https protocol
-      const response = await fetch('https://vsimhtvroyqdsaxhrhaf.supabase.co/functions/v1/send-support-email', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-        },
-        body: JSON.stringify({
+      // Sent with the signed-in user's session; the function rejects anonymous calls
+      const { error } = await supabase.functions.invoke('send-support-email', {
+        body: {
           name: data.name,
           email: data.email,
           subject: data.subject,
-          message: data.message
-        })
+          message: data.message,
+        },
       });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || `Request failed with status ${response.status}`);
+      if (error) {
+        // Surface the server's message when there is one
+        const body = await (error as { context?: Response }).context?.json().catch(() => null);
+        throw new Error(body?.error || 'Failed to send message. Please try again later.');
       }
-      
-      const responseData = await response.json();
       
       toast.success('Message sent!', {
         description: 'We\'ll get back to you as soon as possible.',

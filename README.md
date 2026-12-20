@@ -119,6 +119,22 @@ Ensures that routes are only accessible to authenticated users, redirecting to t
 3. **Error Handling**: Implement proper error handling for API calls
 4. **Testing**: Test all features on both desktop and mobile viewports
 
+## 📱 iOS App
+
+The iOS app is the same React app wrapped in a native shell with [Capacitor](https://capacitorjs.com). It ships the built web bundle and talks to the same Supabase backend as the website. The Xcode project lives in `ios/`.
+
+Requirements: a Mac with Xcode, and Node 20+.
+
+```sh
+npm install
+npm run ios:sync   # production web build, copied into the iOS project
+npm run ios:open   # opens ios/App in Xcode
+```
+
+`ios:sync` reads Supabase settings from `.env.production`, so that file must exist locally. Re-run it after every web code change, then build again from Xcode.
+
+Native-only behaviour is gated on `Capacitor.isNativePlatform()`: analytics, ads and the Lovable script are not loaded, the session is stored with `@capacitor/preferences`, and the share dialog offers the iOS share sheet.
+
 ## 🚀 Deployment
 
 The app can be deployed directly from Lovable by clicking on the "Publish" button. For custom domain setup, refer to the [Lovable documentation](https://docs.lovable.dev/).

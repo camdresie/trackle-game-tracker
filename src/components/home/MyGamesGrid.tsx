@@ -122,7 +122,7 @@ const MyGamesGrid = ({ isLoading, gamesList, scores }: MyGamesGridProps) => {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="absolute -top-2 -right-2 z-50 text-destructive hover:bg-destructive/10 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+                  className="absolute -top-2 -right-2 z-10 text-destructive hover:bg-destructive/10 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();

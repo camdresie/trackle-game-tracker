@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useAuth } from '@/contexts/AuthContext';
+import ForgotPasswordDialog from '@/components/auth/ForgotPasswordDialog';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email' }),
@@ -23,6 +24,7 @@ interface LoginFormProps {
 const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToRegister }) => {
   const { signIn } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
 
   const form = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -87,7 +89,17 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToRegister }) => {
           )}
         </Button>
       </form>
-      <div className="mt-4 text-center text-sm text-muted-foreground">
+      <div className="mt-4 text-center text-sm">
+        <Button variant="link" className="p-0 h-auto" onClick={() => setForgotOpen(true)}>
+          Forgot your password?
+        </Button>
+      </div>
+      <ForgotPasswordDialog
+        open={forgotOpen}
+        onOpenChange={setForgotOpen}
+        initialEmail={form.watch('email')}
+      />
+      <div className="mt-2 text-center text-sm text-muted-foreground">
         <p>Don't have an account? <Button variant="link" className="p-0 h-auto" onClick={onSwitchToRegister}>Register</Button></p>
       </div>
     </Form>

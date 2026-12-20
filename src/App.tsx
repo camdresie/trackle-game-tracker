@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
@@ -14,6 +14,10 @@ import Settings from "./pages/Settings";
 import Contact from "./pages/Contact";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
+import ResetPassword from "./pages/ResetPassword";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
+import PasswordRecoveryRedirect from "@/components/auth/PasswordRecoveryRedirect";
 import Analytics from "./pages/Analytics";
 import OnboardingFlow from "@/components/OnboardingFlow";
 import { useEffect } from "react";
@@ -65,6 +69,16 @@ const RouteChangeTracker = () => {
       });
     }
   }, [location]);
+
+  // Start each newly opened page at the top. Going back keeps its position.
+  // html, body and #root are all scroll containers, so reset each of them.
+  const navigationType = useNavigationType();
+  useEffect(() => {
+    if (navigationType === 'POP') return;
+    window.scrollTo(0, 0);
+    document.body.scrollTop = 0;
+    document.getElementById('root')?.scrollTo(0, 0);
+  }, [location.pathname, navigationType]);
   
   return null;
 };
@@ -72,8 +86,12 @@ const RouteChangeTracker = () => {
 const AppRoutes = () => (
   <>
     <RouteChangeTracker />
+    <PasswordRecoveryRedirect />
     <Routes>
       <Route path="/auth" element={<Auth />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/terms" element={<Terms />} />
       <Route 
         path="/onboarding" 
         element={

@@ -182,7 +182,14 @@ const AddScoreModal = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md animate-scale-in">
+      <DialogContent
+        className="sm:max-w-md animate-scale-in"
+        // Focusing the date field on open makes iOS pop its date picker over the form
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          (e.currentTarget as HTMLElement).focus();
+        }}
+      >
         <DialogHeader>
           <DialogTitle>
             {isEditMode ? `Edit ${game.name} Score` : `Add ${game.name} Score`}
@@ -236,11 +243,12 @@ const AddScoreModal = ({
           </div>
         </div>
 
-        <DialogFooter className="flex-row sm:justify-between">
+        <DialogFooter className="flex-row gap-2 sm:justify-between sm:space-x-0">
           <DialogClose asChild>
-            <Button variant="outline">Cancel</Button>
+            <Button variant="outline" className="flex-1 sm:flex-none">Cancel</Button>
           </DialogClose>
           <Button 
+            className="flex-1 sm:flex-none"
             onClick={handleSubmit} 
             disabled={isSubmitting}
           >

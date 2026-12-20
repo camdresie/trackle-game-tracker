@@ -1,6 +1,6 @@
-import { useState, useCallback, memo } from 'react';
+import { useState, useCallback, useEffect, memo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BarChart3, User, Home, Menu, X, LogOut, Calendar, HelpCircle, TrendingUp } from 'lucide-react';
+import { BarChart3, User, Home, Menu, X, LogOut, Calendar, HelpCircle, TrendingUp, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useAuth } from '@/contexts/AuthContext';
@@ -28,95 +28,122 @@ const NavBar = memo(() => {
     { name: 'Analytics', path: '/analytics', icon: <TrendingUp className="w-5 h-5" /> },
   ];
 
+  // Reserve room at the bottom of the page for the mobile tab bar
+  useEffect(() => {
+    if (!isMobile) return;
+    document.body.classList.add('has-tab-bar');
+    return () => document.body.classList.remove('has-tab-bar');
+  }, [isMobile]);
+
   const isActive = useCallback((path: string) => location.pathname === path, [location.pathname]);
 
-  // If screen is mobile, use a hamburger menu
+  // On phones: a slim top bar plus a bottom tab bar for the main sections
   if (isMobile) {
+    const tabItems = [
+      ...navItems,
+      { name: 'Profile', path: '/profile', icon: <User className="w-5 h-5" /> },
+    ];
+
     return (
-      <div className="fixed w-full top-0 z-50">
-        <div className="h-20 flex justify-between items-center px-4 glass shadow-sm border-b">
-          <Link to="/" className="flex items-center gap-2">
-            <img 
-              src="/lovable-uploads/024cdc2b-a9ed-44eb-af0f-8772dfc665a0.png" 
-              alt="Trackle Logo" 
-              className="h-24 w-auto" 
-            />
-          </Link>
-          
-          <div className="flex items-center gap-2">
-            <button 
-              onClick={toggleMenu}
-              className="p-2 rounded-full hover:bg-secondary transition-colors"
-            >
-              {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-          
-          {isMenuOpen && (
-            <div className="absolute top-20 left-0 w-full bg-background/95 dark:bg-background/95 backdrop-blur-md animate-fade-in p-2 border-b shadow-md">
-              {navItems.map((item) => (
+      <>
+        <div className="fixed w-full top-0 z-50 pt-[env(safe-area-inset-top)] glass shadow-sm border-b">
+          <div className="relative h-20 flex justify-between items-center px-4">
+            <Link to="/" className="flex items-center gap-2">
+              <img 
+                src="/lovable-uploads/024cdc2b-a9ed-44eb-af0f-8772dfc665a0.png" 
+                alt="Trackle Logo" 
+                className="h-24 w-auto" 
+              />
+            </Link>
+            
+            <div className="flex items-center gap-2">
+              <button 
+                onClick={toggleMenu}
+                aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+                className="p-2 rounded-full hover:bg-secondary transition-colors"
+              >
+                {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              </button>
+            </div>
+            
+            {isMenuOpen && (
+              <div className="absolute top-20 left-0 w-full bg-background animate-fade-in p-2 border-b shadow-md">
                 <Link
-                  key={item.path}
-                  to={item.path}
+                  to="/contact"
                   onClick={closeMenu}
                   className={cn(
                     "flex items-center gap-3 py-3 px-4 rounded-lg transition-colors mb-1",
-                    isActive(item.path) 
+                    isActive('/contact') 
                       ? "bg-secondary text-primary font-medium" 
                       : "hover:bg-secondary/50"
                   )}
                 >
-                  {item.icon}
-                  <span>{item.name}</span>
+                  <HelpCircle className="w-5 h-5" />
+                  <span>Contact Support</span>
                 </Link>
-              ))}
-              
-              <Link
-                to="/profile"
-                onClick={closeMenu}
-                className={cn(
-                  "flex items-center gap-3 py-3 px-4 rounded-lg transition-colors mb-1",
-                  isActive('/profile') 
-                    ? "bg-secondary text-primary font-medium" 
-                    : "hover:bg-secondary/50"
-                )}
-              >
-                <User className="w-5 h-5" />
-                <span>Profile</span>
-              </Link>
-              
-              <Link
-                to="/contact"
-                onClick={closeMenu}
-                className={cn(
-                  "flex items-center gap-3 py-3 px-4 rounded-lg transition-colors mb-1",
-                  isActive('/contact') 
-                    ? "bg-secondary text-primary font-medium" 
-                    : "hover:bg-secondary/50"
-                )}
-              >
-                <HelpCircle className="w-5 h-5" />
-                <span>Contact Support</span>
-              </Link>
-              
-              <button
-                onClick={handleSignOut}
-                className="flex items-center gap-3 py-3 px-4 rounded-lg transition-colors w-full text-left text-rose-500 hover:bg-secondary/50"
-              >
-                <LogOut className="w-5 h-5" />
-                <span>Sign Out</span>
-              </button>
-            </div>
-          )}
+
+                <Link
+                  to="/privacy"
+                  onClick={closeMenu}
+                  className="flex items-center gap-3 py-3 px-4 rounded-lg transition-colors mb-1 hover:bg-secondary/50"
+                >
+                  <FileText className="w-5 h-5" />
+                  <span>Privacy Policy</span>
+                </Link>
+
+                <Link
+                  to="/terms"
+                  onClick={closeMenu}
+                  className="flex items-center gap-3 py-3 px-4 rounded-lg transition-colors mb-1 hover:bg-secondary/50"
+                >
+                  <FileText className="w-5 h-5" />
+                  <span>Terms of Use</span>
+                </Link>
+                
+                <button
+                  onClick={handleSignOut}
+                  className="flex items-center gap-3 py-3 px-4 rounded-lg transition-colors w-full text-left text-rose-500 hover:bg-secondary/50"
+                >
+                  <LogOut className="w-5 h-5" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
+
+        <nav
+          aria-label="Main"
+          className="fixed w-full bottom-0 z-50 pb-[env(safe-area-inset-bottom)] glass border-t"
+        >
+          <div className="h-16 grid grid-cols-5">
+            {tabItems.map((item) => (
+              <Link
+                key={item.path}
+                to={item.path}
+                onClick={closeMenu}
+                aria-current={isActive(item.path) ? 'page' : undefined}
+                className={cn(
+                  "flex flex-col items-center justify-center gap-1 text-[11px] transition-colors",
+                  isActive(item.path)
+                    ? "text-primary font-semibold"
+                    : "text-muted-foreground"
+                )}
+              >
+                {item.icon}
+                <span>{item.name}</span>
+              </Link>
+            ))}
+          </div>
+        </nav>
+      </>
     );
   }
 
   // For desktop, show a standard horizontal navbar
   return (
-    <div className="fixed w-full top-0 z-50">
-      <div className="h-24 flex justify-between items-center px-6 glass shadow-sm border-b">
+    <div className="fixed w-full top-0 z-50 pt-[env(safe-area-inset-top)] glass shadow-sm border-b">
+      <div className="h-24 flex justify-between items-center px-6">
         <Link to="/" className="flex items-center gap-2">
           <img 
             src="/lovable-uploads/024cdc2b-a9ed-44eb-af0f-8772dfc665a0.png" 
@@ -172,6 +199,18 @@ const NavBar = memo(() => {
                 <Link to="/contact" className="cursor-pointer">
                   <HelpCircle className="mr-2 h-4 w-4" />
                   <span>Contact Support</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/privacy" className="cursor-pointer">
+                  <FileText className="mr-2 h-4 w-4" />
+                  <span>Privacy Policy</span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/terms" className="cursor-pointer">
+                  <FileText className="mr-2 h-4 w-4" />
+                  <span>Terms of Use</span>
                 </Link>
               </DropdownMenuItem>
               <DropdownMenuItem onClick={handleSignOut} className="text-rose-500 focus:text-rose-500">

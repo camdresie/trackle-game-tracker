@@ -1,6 +1,7 @@
 
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "npm:resend@2.0.0";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 // Initialize Resend with API key from environment variables
 const resendApiKey = Deno.env.get("RESEND_API_KEY");
@@ -18,10 +19,27 @@ const corsHeaders = {
 
 interface SupportEmailRequest {
   name: string;
-  email: string;
+  email?: string;
   subject: string;
   message: string;
 }
+
+const MAX_LENGTHS = { name: 100, contactEmail: 320, subject: 200, message: 5000 };
+
+// User-supplied text goes into HTML emails, so it must be escaped
+const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+const jsonResponse = (body: unknown, status: number) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", ...corsHeaders },
+  });
 
 const handler = async (req: Request): Promise<Response> => {
   // Handle CORS preflight requests
@@ -30,45 +48,68 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    // Log request for debugging
-    console.log("Processing support email request");
-    
-    const { name, email, subject, message }: SupportEmailRequest = await req.json();
+    // Only signed-in users can send support email, and the confirmation goes
+    // to their verified account address rather than one supplied in the
+    // request. Otherwise anyone could use this function to send mail to
+    // arbitrary addresses.
+    const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { auth: { persistSession: false, autoRefreshToken: false } },
+    );
+    const { data: { user } } = token
+      ? await supabase.auth.getUser(token)
+      : { data: { user: null } };
+    if (!user?.email) {
+      return jsonResponse({ error: "Please sign in to contact support." }, 401);
+    }
+    const email = user.email;
+
+    const body: SupportEmailRequest = await req.json();
+    const fields = {
+      name: String(body.name ?? "").trim(),
+      // Shown to support as text only; never used as a recipient
+      contactEmail: String(body.email ?? "").trim(),
+      subject: String(body.subject ?? "").trim(),
+      message: String(body.message ?? "").trim(),
+    };
 
     // Input validation
-    if (!name || !email || !subject || !message) {
-      return new Response(
-        JSON.stringify({ 
-          error: "Missing required fields. Please provide name, email, subject and message." 
-        }),
-        { 
-          status: 400, 
-          headers: { "Content-Type": "application/json", ...corsHeaders } 
-        }
+    if (!fields.name || !fields.subject || !fields.message) {
+      return jsonResponse(
+        { error: "Missing required fields. Please provide name, subject and message." },
+        400,
       );
     }
+    for (const key of Object.keys(MAX_LENGTHS) as (keyof typeof MAX_LENGTHS)[]) {
+      if (fields[key].length > MAX_LENGTHS[key]) {
+        return jsonResponse({ error: `The ${key} is too long.` }, 400);
+      }
+    }
 
-    // Log the request for debugging
-    console.log(`Sending support email from ${name} (${email}): ${subject}`);
-    console.log("Resend API key length:", resendApiKey ? resendApiKey.length : 0, "characters");
+    const name = escapeHtml(fields.name);
+    const contactEmail = escapeHtml(fields.contactEmail);
+    const subject = escapeHtml(fields.subject);
+    const message = escapeHtml(fields.message).replace(/\n/g, "<br/>");
+    // Email subjects are plain text, but must stay on one line
+    const subjectLine = fields.subject.replace(/[\r\n]+/g, " ");
 
     // Send email to support
     const emailResponse = await resend.emails.send({
       from: "Trackle Support <support@ontrackle.com>",
       to: ["support@ontrackle.com"],
-      subject: `[Support Request] ${subject}`,
+      subject: `[Support Request] ${subjectLine}`,
       reply_to: email,
       html: `
         <h1>New Support Request</h1>
-        <p><strong>From:</strong> ${name} (${email})</p>
+        <p><strong>From:</strong> ${name} (${escapeHtml(email)})</p>
+        ${contactEmail && contactEmail !== escapeHtml(email) ? `<p><strong>Preferred contact email:</strong> ${contactEmail}</p>` : ""}
         <p><strong>Subject:</strong> ${subject}</p>
         <h2>Message:</h2>
-        <p>${message.replace(/\n/g, '<br/>')}</p>
+        <p>${message}</p>
       `,
     });
-
-    // Log successful email sending
-    console.log("Support email sent successfully:", emailResponse);
 
     // Send confirmation email to user
     await resend.emails.send({
@@ -81,28 +122,16 @@ const handler = async (req: Request): Promise<Response> => {
         <p>Our support team will review your request and get back to you as soon as possible.</p>
         <p>For reference, here's a copy of your message:</p>
         <blockquote style="border-left: 4px solid #ccc; padding-left: 16px; margin: 16px 0;">
-          ${message.replace(/\n/g, '<br/>')}
+          ${message}
         </blockquote>
         <p>Best regards,<br>The Trackle Support Team</p>
       `,
     });
 
-    return new Response(
-      JSON.stringify({ success: true, id: emailResponse.id }),
-      {
-        status: 200,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
-  } catch (error: any) {
+    return jsonResponse({ success: true, id: emailResponse.id }, 200);
+  } catch (error) {
     console.error("Error in send-support-email function:", error);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
+    return jsonResponse({ error: "Failed to send message. Please try again later." }, 500);
   }
 };
 

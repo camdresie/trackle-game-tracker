@@ -1,5 +1,6 @@
 
 import React, { useEffect, useRef } from 'react';
+import { Capacitor } from '@capacitor/core';
 
 interface AdSenseProps {
   className?: string;
@@ -18,7 +19,11 @@ const AdSense: React.FC<AdSenseProps> = ({
 }) => {
   const adRef = useRef<HTMLDivElement>(null);
 
+  // AdSense is web-only; its policies don't allow it inside a native app.
+  const isNative = Capacitor.isNativePlatform();
+
   useEffect(() => {
+    if (isNative) return;
     try {
       // If window.adsbygoogle is not defined yet, create it
       if (!window.adsbygoogle) {
@@ -30,7 +35,9 @@ const AdSense: React.FC<AdSenseProps> = ({
     } catch (error) {
       console.error('Error loading AdSense ad:', error);
     }
-  }, []);
+  }, [isNative]);
+
+  if (isNative) return null;
 
   return (
     <div className={`adsense-container ${className}`} style={style}>
