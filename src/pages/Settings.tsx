@@ -300,10 +300,10 @@ const Settings = () => {
   return (
     <div className="min-h-screen bg-background">
       <div className="container max-w-3xl py-8">
-        <div className="flex items-center mb-6">
+        <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center mb-6">
           <Button 
             variant="ghost" 
-            className="mr-2" 
+            className="-ml-4 sm:ml-0 sm:mr-2" 
             onClick={() => navigate('/profile')}
           >
             <ArrowLeft className="mr-2 h-4 w-4" />
